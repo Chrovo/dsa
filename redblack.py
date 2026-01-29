@@ -27,26 +27,23 @@ class RedBlackTree:
     def _default_bst_insert(self, data: int) -> Node | None:
         curr = self.root
 
-        if not curr:
-            curr = self.root = Node(data)
-        else:
-            while curr:
-                if data < curr.data:
-                    if curr.left:
-                        curr = curr.left
-                    else:
-                        curr.left = Node(data, parent=curr)
-                        curr = curr.left
-                        break
-                elif data > curr.data:
-                    if curr.right:
-                        curr = curr.right
-                    else:
-                        curr.right = Node(data, parent=curr)
-                        curr = curr.right
-                        break
+        while curr:
+            if data < curr.data:
+                if curr.left:
+                    curr = curr.left
                 else:
-                    curr = None
+                    curr.left = Node(data, parent=curr)
+                    curr = curr.left
+                    break
+            elif data > curr.data:
+                if curr.right:
+                    curr = curr.right
+                else:
+                    curr.right = Node(data, parent=curr)
+                    curr = curr.right
+                    break
+            else:
+                curr = None
 
         return curr
 
