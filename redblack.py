@@ -92,15 +92,43 @@ class RedBlackTree:
             if left_child_right:
                 left_child_right.parent = node
 
+    def _is_triangle(self, node: Node) -> bool:
+        if node and node.parent and node.parent.parent:
+            if node.data < node.parent.data and node.parent.data > node.parent.parent.data:
+                return True
+            elif node.data > node.parent.data and node.parent.data < node.parent.parent.data:
+                return True
+        return False
+
+    def _adjust(self, node: Node) -> None:
+        uncle = self._get_uncle(node)
+        
+        if uncle:
+            if uncle.color == Color.RED: # case 2
+                node.parent.color = Color.BLACK
+                uncle.color = Color.BLACK
+                node.parent.parent.color = Color.RED
+                self._adjust(node.parent.parent)
+            else: # case 3 & 4
+                if self._is_triangle(node): # case 3
+                    if node.data < node.parent.data:
+                        self._right_rotate(node.parent)
+                    else:
+                        self._left_rotate(node.parent)
+                else: # case 4
+                    node.parent.color = Color.BLACK if node.parent.color == Color.RED else Color.RED
+                    node.parent.parent.color = Color.BLACK if node.parent.parent.color == Color.RED else Color.RED
+                    if node.data < node.parent.data:
+                        self._right_rotate(node.parent.parent)
+                    else:
+                        self._left_rotate(node.parent.parent)
+        
+        return False
+
     def insert(self, data: int) -> bool:
         if not self.root: # case 1
             self.root = Node(data, Color.BLACK)
+            return True
         else:
             new_node = self._default_bst_insert(data)
-            uncle = self._get_uncle(new_node)
-            
-            if uncle:
-                if uncle.color == Color.RED: # case 2
-                    ...
-                else: # case 3 & 4
-                    ...
+            return self._adjust(new_node)
